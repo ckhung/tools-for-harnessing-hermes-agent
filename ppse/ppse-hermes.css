@@ -1,0 +1,119 @@
+/* ppse-hermes: pretty-printed Hermes session export.
+   Structure per turn:
+     .turn
+       .meta     (.ts, .role)
+       .content  (.thinking, .toolcall, .dialog) */
+:root {
+  --collapsed-h: calc(5 * 1.55em + 16px);  /* 5 text lines + .content padding */
+  --bg: #14161a;
+  --muted: #8a919c;
+  --user-accent: #a879f0;   /* violet */
+  --agent-accent: #3fe04f;  /* terminal green */
+  --tool-accent: #2ad4e8;   /* cyan */
+  --thinking-fg: #6b7280;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #d7dae0;
+  font: 14px/1.55 "DejaVu Sans", sans-serif;
+}
+#hdr {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid #2a2f36;
+  padding: 10px 16px;
+}
+#hdr h1 { margin: 0 0 4px; font-size: 18px; }
+#meta-bar { color: var(--muted); font-size: 12px; display: flex; gap: 18px; flex-wrap: wrap; }
+#meta-bar .model { color: var(--agent-accent); }
+#log { padding: 12px 16px 60px; }
+
+/* One turn = one row: left meta column, right content column */
+.turn {
+  display: flex;
+  align-items: stretch;
+  margin: 6px 0;
+  background: #1c1f24;
+  border: 1px solid #2a2f36;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meta {
+  flex: 0 0 190px;
+  padding: 8px 10px;
+  border-right: 2px solid var(--muted);
+  font-size: 12px;
+  color: var(--muted);
+}
+.turn.role-user .meta { border-right-color: var(--user-accent); }
+.turn.role-assistant .meta { border-right-color: var(--agent-accent); }
+.turn.role-tool .meta { border-right-color: var(--tool-accent); }
+.meta .ts { white-space: nowrap; }
+.meta .role { font-weight: bold; margin-top: 4px; word-break: break-word; }
+.turn.role-user .role { color: var(--user-accent); }
+.turn.role-assistant .role { color: var(--agent-accent); }
+.turn.role-tool .role { color: var(--tool-accent); }
+.meta .hint { margin-top: 6px; font-size: 11px; }
+
+/* Content column: collapsed to --collapsed-h by default.
+   Hover = temporary expansion, click = persistent (.expanded on .turn). */
+.content {
+  flex: 1;
+  padding: 8px 12px;
+  max-height: var(--collapsed-h);
+  overflow: hidden;
+  position: relative;
+  transition: max-height 0.15s ease;
+  cursor: pointer;
+}
+.turn:not(.expanded) .content:hover { max-height: none; }
+.turn.expanded .content { max-height: none; }
+.turn:not(.expanded) .content::after {
+  content: "⋯ click to expand";
+  position: absolute; right: 10px; bottom: 4px;
+  color: var(--muted); font-size: 11px;
+  background: #1c1f24;
+  padding-left: 8px;
+}
+.turn:not(.expanded) .content:hover::after { content: "⋯ hover preview — click to keep open"; }
+
+/* Block styling */
+.dialog { white-space: pre-wrap; word-wrap: break-word; font-size: 13.5px; }
+.toolcall, .toolout {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: #12151a;
+  border: 1px solid #2a2f36;
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin: 6px 0;
+}
+.toolcall { color: #9be7f2; }
+.toolout { color: #b6bec9; }
+.empty { color: var(--muted); font-style: italic; }
+
+/* Thinking: hidden unless the turn is fully expanded (click), grayed */
+.thinking {
+  display: none;
+  white-space: pre-wrap;
+  color: var(--thinking-fg);
+  font-style: italic;
+  font-size: 12.5px;
+  border-left: 3px solid #3a3f46;
+  padding-left: 8px;
+  margin-bottom: 8px;
+}
+.turn.expanded .thinking {
+  display: block;
+}
+.turn:not(.expanded) .content:hover .thinking {
+  display: block;
+}
+
+/* User vs tool visual differentiation */
+.turn.role-user { background: #1f1a30; }
+.turn.role-tool { background: #16242b; }
