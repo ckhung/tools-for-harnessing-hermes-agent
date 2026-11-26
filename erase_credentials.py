@@ -3,18 +3,16 @@
 erase_credentials.py --  find (and optionally scrub) secrets inside $HERMES_HOME/state.db.
 
 Usage:
-    Suppose you have a credential file "secret.txt" lines of secret strings
-    each quoted in double quotes on a separate line like this:
+    Suppose you have a credential file "pwd.txt" containing lines of
+    secret strings each quoted in double quotes on a separate line like this:
 
     "ToP SeCreT"
     "#.!4!5("
     
-    Then you can pipe this:
-        credentials.jsonl < secret.txt
-    to each of the next two commands
-        python3 erase_credentials.py                 # dry-run: show every hit with context
-        python3 erase_credentials.py --scrub '!@#$'  # rewrite: replace each secret with '!@#$'
-        echo '"!@#$"' | python3 erase_credentials.py # verify that the new string has replaced each occurrence of the secrets
+    Then you can do:
+    python3 erase_credentials.py < pwd.txt                  # dry-run: show every hit with context
+    python3 erase_credentials.py --scrub '!@#$' < pwd.txt   # rewrite: replace each secret with '!@#$'
+    echo '"!@#$"' | python3 erase_credentials.py            # verify that the new string has replaced each occurrence of the secrets
     Note: not suitable for redacting case-insensitive strings such as names.
 
 Every TEXT column of every user-data table is scanned:
